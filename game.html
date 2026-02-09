@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Три в ряд - Игра</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Иконка для вкладки -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+</head>
+<body>
+    <!-- Контейнер игры -->
+    <div class="game-container">
+        <!-- Шапка игры -->
+        <header class="game-header">
+            <div class="header-left">
+                <h1><i class="fas fa-gem"></i> Три в ряд</h1>
+                <div class="game-mode" id="gameMode">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="modeText">Новая игра</span>
+                </div>
+            </div>
+            
+            <div class="game-info">
+                <div class="info-item" style="--i: 0">
+                    <div class="info-label">
+                        <i class="fas fa-star"></i> Очки
+                    </div>
+                    <div class="info-value" id="score">0</div>
+                    <div class="info-change" id="scoreChange"></div>
+                </div>
+                
+                <div class="info-item" style="--i: 1">
+                    <div class="info-label">
+                        <i class="fas fa-layer-group"></i> Уровень
+                    </div>
+                    <div class="info-value" id="level">1</div>
+                    <div class="level-progress">
+                        <div class="progress-bar" id="levelProgress"></div>
+                    </div>
+                </div>
+                
+                <div class="info-item" style="--i: 2">
+                    <div class="info-label">
+                        <i class="fas fa-clock"></i> Время
+                    </div>
+                    <div class="info-value" id="timer">00:00</div>
+                    <div class="timer-controls">
+                        <button id="timerToggle" class="timer-btn" title="Пауза/Продолжить">
+                            <i class="fas fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="info-item" style="--i: 3">
+                    <div class="info-label">
+                        <i class="fas fa-exchange-alt"></i> Ходы
+                    </div>
+                    <div class="info-value" id="moves">0</div>
+                    <div class="moves-left" id="movesLeft">∞</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Основное содержимое -->
+        <main class="game-body">
+            <!-- Игровое поле -->
+            <section class="game-board">
+                <div class="board-header">
+                    <h2><i class="fas fa-chess-board"></i> Игровое поле 8×8</h2>
+                    <div class="board-stats">
+                        <span class="stat-badge">
+                            <i class="fas fa-bullseye"></i>
+                            Цель: <span id="targetScore">1000</span> очков
+                        </span>
+                        <span class="stat-badge">
+                            <i class="fas fa-fire"></i>
+                            Комбо: <span id="comboCounter">0</span>
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="board-container">
+                    <div class="board" id="board">
+                        <!-- Игровое поле 8x8 будет сгенерировано JavaScript -->
+                    </div>
+                    
+                    <!-- Элементы для визуальных эффектов -->
+                    <div class="effects-container" id="effects"></div>
+                    
+                    <!-- Селектор для подсказки -->
+                    <div class="selection-hint hidden" id="selectionHint">
+                        <div class="hint-arrow"></div>
+                        <div class="hint-text">Выберите соседнюю фишку для обмена</div>
+                    </div>
+                </div>
+                
+                <div class="board-footer">
+                    <div class="drag-hint">
+                        <i class="fas fa-hand-point-up"></i>
+                        <span>Кликните на фишку, затем на соседнюю для обмена</span>
+                    </div>
+                    <div class="combo-display" id="comboDisplay">
+                        <span class="combo-text">Комбо x<span id="combo">0</span></span>
+                        <span class="combo-multiplier">×<span id="multiplier">1</span></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Панель управления -->
+            <aside class="game-controls">
+                <!-- Управление игрой -->
+                <div class="control-panel">
+                    <h3><i class="fas fa-gamepad"></i> Управление игрой</h3>
+                    
+                    <div class="control-group">
+                        <button id="hintBtn" class="control-btn">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Подсказка</span>
+                            <span class="btn-badge" id="hintCount">3</span>
+                        </button>
+                        
+                        <button id="shuffleBtn" class="control-btn">
+                            <i class="fas fa-random"></i>
+                            <span>Перемешать</span>
+                            <span class="btn-badge">-100 очков</span>
+                        </button>
+                    </div>
+                    
+                    <div class="control-group">
+                        <button id="pauseBtn" class="control-btn">
+                            <i class="fas fa-pause"></i>
+                            <span>Пауза</span>
+                        </button>
+                        
+                        <button id="soundToggle" class="control-btn toggle-btn active" data-setting="sound">
+                            <i class="fas fa-volume-up"></i>
+                            <span>Звук</span>
+                            <span class="toggle-indicator"></span>
+                        </button>
+                        
+                        <button id="musicToggle" class="control-btn toggle-btn active" data-setting="music">
+                            <i class="fas fa-music"></i>
+                            <span>Музыка</span>
+                            <span class="toggle-indicator"></span>
+                        </button>
+                    </div>
+                    
+                    <div class="control-group">
+                        <button id="saveBtn" class="control-btn">
+                            <i class="fas fa-save"></i>
+                            <span>Сохранить игру</span>
+                        </button>
+                        
+                        <button id="exitBtn" class="control-btn exit">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Выйти в меню</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Статистика -->
+                <div class="control-panel">
+                    <h3><i class="fas fa-chart-line"></i> Статистика</h3>
+                    
+                    <div class="stats-mini">
+                        <div class="stat-mini">
+                            <div class="stat-icon">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-title">Лучший счёт</div>
+                                <div class="stat-number" id="bestScoreMini">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-mini">
+                            <div class="stat-icon">
+                                <i class="fas fa-gem"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-title">Собрано фишек</div>
+                                <div class="stat-number" id="matchedCount">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-mini">
+                            <div class="stat-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-title">Макс. комбо</div>
+                                <div class="stat-number" id="maxCombo">0</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-mini">
+                            <div class="stat-icon">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <div class="stat-info">
+                                <div class="stat-title">Спец-фишки</div>
+                                <div class="stat-number" id="specialTiles">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-chart">
+                        <div class="chart-title">Прогресс уровня</div>
+                        <div class="chart-bar">
+                            <div class="chart-fill" id="levelChart" style="width: 0%"></div>
+                        </div>
+                        <div class="chart-labels">
+                            <span>0</span>
+                            <span id="levelTarget">1000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Цвета фишек -->
+                <div class="control-panel">
+                    <h3><i class="fas fa-palette"></i> Цвета фишек</h3>
+                    
+                    <div class="colors-preview" id="colorsPreview">
+                        <div class="color-preview color-1 active" data-color="1" title="Красный"></div>
+                        <div class="color-preview color-2" data-color="2" title="Синий"></div>
+                        <div class="color-preview color-3" data-color="3" title="Зеленый"></div>
+                        <div class="color-preview color-4" data-color="4" title="Желтый"></div>
+                        <div class="color-preview color-5" data-color="5" title="Фиолетовый"></div>
+                        <div class="color-preview color-6" data-color="6" title="Оранжевый"></div>
+                    </div>
+                    
+                    <div class="colors-info">
+                        <div class="color-stat">
+                            <div class="color-dot color-1"></div>
+                            <span class="color-name">Красные:</span>
+                            <span class="color-count" id="colorCount1">0</span>
+                        </div>
+                        <div class="color-stat">
+                            <div class="color-dot color-2"></div>
+                            <span class="color-name">Синие:</span>
+                            <span class="color-count" id="colorCount2">0</span>
+                        </div>
+                        <div class="color-stat">
+                            <div class="color-dot color-3"></div>
+                            <span class="color-name">Зеленые:</span>
+                            <span class="color-count" id="colorCount3">0</span>
+                        </div>
+                    </div>
+                    
+                    <p class="colors-note">
+                        <i class="fas fa-info-circle"></i>
+                        Соберите 3+ в ряд для получения очков
+                    </p>
+                    
+                    <div class="special-tiles-info">
+                        <h4><i class="fas fa-magic"></i> Специальные фишки</h4>
+                        <div class="special-tiles">
+                            <div class="special-tile" title="Бомба - взрывает соседние фишки">
+                                <i class="fas fa-bomb"></i>
+                                <span>Бомба (4 в ряд)</span>
+                            </div>
+                            <div class="special-tile" title="Ракета - очищает строку или столбец">
+                                <i class="fas fa-rocket"></i>
+                                <span>Ракета (5 в ряд)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Быстрые действия -->
+                <div class="control-panel">
+                    <h3><i class="fas fa-bolt"></i> Быстрые действия</h3>
+                    
+                    <div class="quick-actions">
+                        <button class="quick-btn" id="quickHint" title="Быстрая подсказка (Пробел)">
+                            <i class="fas fa-bolt"></i>
+                            <span>Подсказка</span>
+                        </button>
+                        
+                        <button class="quick-btn" id="quickShuffle" title="Быстрое перемешивание (R)">
+                            <i class="fas fa-redo"></i>
+                            <span>Перемешать</span>
+                        </button>
+                        
+                        <button class="quick-btn" id="quickUndo" title="Отменить ход (Ctrl+Z)">
+                            <i class="fas fa-undo"></i>
+                            <span>Отмена</span>
+                        </button>
+                    </div>
+                    
+                    <div class="keyboard-hint">
+                        <i class="fas fa-keyboard"></i>
+                        <span>Горячие клавиши: Пробел, R, Ctrl+Z</span>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Подвал игры -->
+        <footer class="game-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <p>
+                        <i class="fas fa-sync-alt"></i>
+                        Игра автоматически сохраняется при каждом ходе
+                    </p>
+                </div>
+                <div class="footer-right">
+                    <button id="helpBtn" class="footer-btn" title="Помощь">
+                        <i class="fas fa-question-circle"></i>
+                        Помощь
+                    </button>
+                    <button id="settingsBtn" class="footer-btn" title="Настройки">
+                        <i class="fas fa-cog"></i>
+                        Настройки
+                    </button>
+                    <button id="achievementsBtn" class="footer-btn" title="Достижения">
+                        <i class="fas fa-trophy"></i>
+                        Достижения
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальные окна -->
+    
+    <!-- Модальное окно паузы -->
+    <div id="pauseModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-pause"></i> Игра на паузе</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Игра приостановлена. Вы можете возобновить игру или выйти в меню.</p>
+                
+                <div class="pause-stats">
+                    <div class="pause-stat">
+                        <div class="pause-icon"><i class="fas fa-clock"></i></div>
+                        <div class="pause-info">
+                            <div class="pause-label">Время игры</div>
+                            <div class="pause-value" id="pauseTime">00:00</div>
+                        </div>
+                    </div>
+                    <div class="pause-stat">
+                        <div class="pause-icon"><i class="fas fa-star"></i></div>
+                        <div class="pause-info">
+                            <div class="pause-label">Текущие очки</div>
+                            <div class="pause-value" id="pauseScore">0</div>
+                        </div>
+                    </div>
+                    <div class="pause-stat">
+                        <div class="pause-icon"><i class="fas fa-layer-group"></i></div>
+                        <div class="pause-info">
+                            <div class="pause-label">Уровень</div>
+                            <div class="pause-value" id="pauseLevel">1</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="resumeBtn" class="btn btn-start">
+                    <i class="fas fa-play"></i> Продолжить игру
+                </button>
+                <button id="menuBtn" class="btn btn-exit">
+                    <i class="fas fa-home"></i> Выйти в меню
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно помощи -->
+    <div id="helpModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-question-circle"></i> Как играть?</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h3><i class="fas fa-mouse-pointer"></i> Основное управление</h3>
+                    <ul class="help-list">
+                        <li><strong>Кликните на фишку</strong> - выделить её</li>
+                        <li><strong>Кликните на соседнюю фишку</strong> - поменять местами</li>
+                        <li><strong>Соберите 3 или больше одинаковых фишек в ряд</strong> - получить очки</li>
+                        <li><strong>Чем длиннее ряд</strong> - тем больше очков и выше шанс получить спец-фишку</li>
+                    </ul>
+                </div>
+                
+                <div class="help-section">
+                    <h3><i class="fas fa-bolt"></i> Специальные фишки</h3>
+                    <div class="special-help">
+                        <div class="help-item">
+                            <div class="help-icon color-1"><i class="fas fa-bomb"></i></div>
+                            <div class="help-text">
+                                <strong>Бомба</strong> - появляется при сборе 4 фишек в ряд. Взрывает соседние фишки.
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <div class="help-icon color-2"><i class="fas fa-rocket"></i></div>
+                            <div class="help-text">
+                                <strong>Ракета</strong> - появляется при сборе 5 фишек. Очищает всю строку или столбец.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="help-section">
+                    <h3><i class="fas fa-keyboard"></i> Горячие клавиши</h3>
+                    <div class="hotkeys">
+                        <div class="hotkey"><kbd>Пробел</kbd><span>Подсказка</span></div>
+                        <div class="hotkey"><kbd>R</kbd><span>Перемешать</span></div>
+                        <div class="hotkey"><kbd>Ctrl+Z</kbd><span>Отменить ход</span></div>
+                        <div class="hotkey"><kbd>P</kbd><span>Пауза</span></div>
+                        <div class="hotkey"><kbd>ESC</kbd><span>Выйти в меню</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно достижений -->
+    <div id="achievementsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-trophy"></i> Достижения</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="achievements-list" id="achievementsList">
+                    <!-- Достижения будут загружены из localStorage -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно настроек -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> Настройки</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3><i class="fas fa-volume-up"></i> Звук</h3>
+                    <div class="setting">
+                        <label>
+                            <input type="checkbox" id="soundSetting" checked>
+                            <span>Звуковые эффекты</span>
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label>
+                            <input type="checkbox" id="musicSetting" checked>
+                            <span>Фоновая музыка</span>
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label>
+                            Громкость звуков:
+                            <input type="range" id="volumeSlider" min="0" max="100" value="80">
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3><i class="fas fa-eye"></i> Визуальные эффекты</h3>
+                    <div class="setting">
+                        <label>
+                            <input type="checkbox" id="animationsSetting" checked>
+                            <span>Анимации</span>
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label>
+                            <input type="checkbox" id="particlesSetting" checked>
+                            <span>Частицы</span>
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label>
+                            <input type="checkbox" id="hintsSetting" checked>
+                            <span>Подсказки</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3><i class="fas fa-gamepad"></i> Игровые настройки</h3>
+                    <div class="setting">
+                        <label>
+                            Сложность:
+                            <select id="difficultySetting">
+                                <option value="easy">Легкая</option>
+                                <option value="normal" selected>Нормальная</option>
+                                <option value="hard">Сложная</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label>
+                            <input type="checkbox" id="autoSaveSetting" checked>
+                            <span>Автосохранение</span>
+                        </label>
+                    </div>
+                    <div class="setting">
+                        <label>
+                            <input type="checkbox" id="vibrationSetting">
+                            <span>Виброотклик (на мобильных)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="saveSettings" class="btn btn-start">
+                    <i class="fas fa-save"></i> Сохранить настройки
+                </button>
+                <button id="resetSettings" class="btn btn-exit">
+                    <i class="fas fa-undo"></i> Сбросить к стандартным
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомление о новом уровне -->
+    <div id="levelUpNotification" class="level-up hidden">
+        <div class="level-up-content">
+            <div class="level-up-icon">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="level-up-text">
+                <div class="level-up-title">НОВЫЙ УРОВЕНЬ!</div>
+                <div class="level-up-value">Уровень <span id="newLevel">2</span></div>
+            </div>
+            <div class="level-up-confetti"></div>
+        </div>
+    </div>
+
+    <!-- Индикатор комбо -->
+    <div id="comboNotification" class="combo-notification hidden">
+        <div class="combo-content">
+            <span class="combo-text">КОМБО x<span id="comboValue">2</span></span>
+            <span class="combo-bonus">+<span id="comboBonus">100</span> бонус!</span>
+        </div>
+    </div>
+
+    <!-- Загрузочный экран -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner">
+                <div class="spinner-gem red"></div>
+                <div class="spinner-gem blue"></div>
+                <div class="spinner-gem green"></div>
+            </div>
+            <div class="loading-text">Загрузка игры...</div>
+            <div class="loading-progress">
+                <div class="progress-bar" id="loadingProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем скрипты -->
+    <script src="localStorage.js"></script>
+    <script src="game.js"></script>
+    
+    <!-- Инициализируем игру -->
+    <script>
+        // Проверяем наличие GameStorage перед инициализацией
+        if (typeof GameStorage !== 'undefined') {
+            console.log('🎮 GameStorage доступен, начинаем игру...');
+        } else {
+            console.error('❌ GameStorage не найден! Проверьте подключение localStorage.js');
+        }
+        
+        // Ждем полной загрузки страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎮 Инициализация игры...');
+            
+            // Скрываем загрузочный экран
+            setTimeout(function() {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(function() {
+                        loadingScreen.classList.add('hidden');
+                    }, 500);
+                }
+            }, 1000);
+            
+            // Инициализация анимаций
+            initAnimations();
+        });
+        
+        function initAnimations() {
+            // Анимация загрузочных фишек
+            const gems = document.querySelectorAll('.spinner-gem');
+            gems.forEach((gem, index) => {
+                gem.style.animationDelay = `${index * 0.2}s`;
+            });
+            
+            // Анимация прогресса загрузки
+            const progress = document.getElementById('loadingProgress');
+            let width = 0;
+            const interval = setInterval(function() {
+                if (width >= 100) {
+                    clearInterval(interval);
+                } else {
+                    width += 10;
+                    if (progress) {
+                        progress.style.width = width + '%';
+                    }
+                }
+            }, 100);
+        }
+    </script>
+    
+    <!-- Аудио элементы (скрытые) -->
+    <audio id="clickSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="matchSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="comboSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- Стили для анимаций загрузки -->
+    <style>
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-content {
+            text-align: center;
+            color: white;
+            max-width: 400px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .spinner-gem {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            transform: rotate(45deg);
+            animation: float 1.5s ease-in-out infinite;
+        }
+        
+        .spinner-gem.red {
+            background: linear-gradient(135deg, #ff4757, #ff3838);
+        }
+        
+        .spinner-gem.blue {
+            background: linear-gradient(135deg, #3742fa, #4834d4);
+        }
+        
+        .spinner-gem.green {
+            background: linear-gradient(135deg, #2ed573, #26de81);
+        }
+        
+        .loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .loading-progress {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .loading-progress .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00b894, #00a085);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        .level-up {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            z-index: 9999;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        
+        .level-up.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        .level-up-content {
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            padding: 30px 50px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(255, 215, 0, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .level-up-icon {
+            font-size: 4rem;
+            color: white;
+            margin-bottom: 15px;
+            animation: bounce 1s infinite;
+        }
+        
+        .level-up-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .level-up-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .level-up-confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.3) 2px, transparent 2px),
+                              radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.3) 2px, transparent 2px);
+            background-size: 20px 20px;
+            animation: confettiMove 10s linear infinite;
+        }
+        
+        @keyframes confettiMove {
+            from { background-position: 0 0; }
+            to { background-position: 100px 100px; }
+        }
+        
+        .combo-notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 9998;
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        .combo-content {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(108, 92, 231, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .combo-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .combo-bonus {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        /* Дополнительные стили для модальных окон */
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+        }
+        
+        .modal-close:hover {
+            color: #ff4757;
+        }
+        
+        .help-section {
+            margin-bottom: 25px;
+        }
+        
+        .help-section h3 {
+            color: #6c5ce7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .help-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .help-list li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .help-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .special-help {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .help-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .help-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .hotkeys {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .hotkey {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .hotkey kbd {
+            background: #6c5ce7;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .achievements-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .achievement-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #6c5ce7;
+        }
+        
+        .achievement-icon {
+            width: 40px;
+            height: 40px;
+            background: #6c5ce7;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .achievement-info {
+            flex: 1;
+        }
+        
+        .achievement-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .achievement-description {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .settings-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .settings-section:last-child {
+            border-bottom: none;
+        }
+        
+        .settings-section h3 {
+            color: #6c5ce7;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .setting {
+            margin-bottom: 15px;
+        }
+        
+        .setting label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        
+        .setting input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .setting input[type="range"] {
+            width: 200px;
+            margin-left: 10px;
+        }
+        
+        .setting select {
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            margin-left: 10px;
+        }
+        
+        .pause-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .pause-stat {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .pause-icon {
+            font-size: 2rem;
+            color: #6c5ce7;
+            margin-bottom: 10px;
+        }
+        
+        .pause-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .pause-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3436;
+        }
+    </style>
+</body>
+</html>

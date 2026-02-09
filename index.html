@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Три в ряд - Старт</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="start-container">
+        <div class="start-content">
+            <!-- Логотип игры -->
+            <div class="logo">
+                <div class="logo-icon">
+                    <div class="gem red"></div>
+                    <div class="gem blue"></div>
+                    <div class="gem green"></div>
+                </div>
+                <h1>Три в ряд</h1>
+                <p class="subtitle">Классическая головоломка</p>
+            </div>
+
+            <!-- Информация о последней игре -->
+            <div class="last-game-info" id="lastGameInfo">
+                <h3><i class="fas fa-history"></i> Последняя игра</h3>
+                <div class="stats">
+                    <div class="stat">
+                        <span class="stat-label">Очки:</span>
+                        <span class="stat-value" id="lastScore">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Уровень:</span>
+                        <span class="stat-value" id="lastLevel">1</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Время:</span>
+                        <span class="stat-value" id="lastTime">0:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="actions">
+                <button id="startBtn" class="btn btn-start">
+                    <i class="fas fa-play"></i> Начать новую игру
+                </button>
+                
+                <button id="continueBtn" class="btn btn-continue">
+                    <i class="fas fa-redo"></i> Продолжить игру
+                </button>
+                
+                <button id="exitBtn" class="btn btn-exit">
+                    <i class="fas fa-sign-out-alt"></i> Выйти
+                </button>
+            </div>
+
+            <!-- Статистика игрока -->
+            <div class="player-stats">
+                <h3><i class="fas fa-chart-line"></i> Ваша статистика</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-title">Лучший счёт</div>
+                            <div class="stat-number" id="bestScore">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-gamepad"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-title">Сыграно игр</div>
+                            <div class="stat-number" id="gamesPlayed">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                        <div class="stat-info">
+                            <div class="stat-title">Общее время</div>
+                            <div class="stat-number" id="totalTime">0:00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Инструкция -->
+            <div class="instructions">
+                <h3><i class="fas fa-info-circle"></i> Как играть?</h3>
+                <ul>
+                    <li><i class="fas fa-arrow-right"></i> Перетаскивайте фишки, чтобы собрать 3 или больше в ряд</li>
+                    <li><i class="fas fa-arrow-right"></i> Чем больше фишек в ряду — тем больше очков</li>
+                    <li><i class="fas fa-arrow-right"></i> Специальные фишки появляются при сборе 4+ в ряд</li>
+                    <li><i class="fas fa-arrow-right"></i> Игра сохраняется автоматически</li>
+                </ul>
+            </div>
+
+            <!-- Подвал -->
+            <footer class="start-footer">
+                <p>Игра сохраняет прогресс в вашем браузере</p>
+                <p class="footer-note">
+                    <i class="fas fa-laptop-code"></i> Создано с помощью HTML, CSS и JavaScript
+                </p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Подключаем скрипты -->
+    <script src="localStorage.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
